@@ -8,46 +8,51 @@
 <title>Training boarding pass</title>
 <!--
 SINGLE-FILE TRAINING BOARDING PASS
-Open locally or host as a static HTML page. No dependencies or network requests.
-All parameters are optional, case-sensitive plain text. Missing or empty values
-use the sample defaults. Use URLSearchParams to encode spaces and punctuation.
-Example:
-boarding-pass.html?name=Ms%20Dalilah%20Gamal&flight=EK412&seat=55H&gate=A380YC&departureTime=08%3A05&skywards=BLUE
+Open locally or host as index.html. No external scripts or network requests.
+Example: ?cabin=J&skywards=Gold&seat=12A&gate=B22&flight=EK412
 
-Supported query parameters and defaults:
-  tag             HAJJ                 name            Ms Dalilah Gamal
-  cabin           ECONOMY              skywards        BLUE
-  origin          Dubai                originCode      DXB
-  destination     Sydney               destinationCode SYD
-  departureDate   Tue 30 Jun           departureTime   08:05
-  arrivalDate     Tue 30 Jun           arrivalTime     15:25
-  flight          EK412                sequence        027
-  gate            A380YC               seat            55H
-  checkIn         06:35                security        07:05
-  boarding        07:20                zone            D
+Query parameter names are case-sensitive. Cabin codes and Skywards tiers are
+case-insensitive; missing or invalid cabin/tier values default to Y and Blue.
+  cabin: Y = ECONOMY (#1F5A2D), W = PREMIUM ECONOMY (#4F229E),
+         J = BUSINESS (#305291), F = FIRST (#B14242).
+  skywards: Blue (#337BAD), Gold (#9C7B30), Silver (#707070),
+            Platinum (#5C6470). These are display colours, not official brand specs.
+Cabin colour is shared by the header and gate/seat panel.
+The logo background is always #D71921.
 
-The SVG matrix is static decorative artwork, independent of URL parameters.
-The training notice is intentionally permanent. Dates and times are displayed
-as supplied, without timezone conversion or automatic time calculations.
-URL values are inserted as text, never HTML. Do not put sensitive information
-in a shared URL: URL parameters can remain in browser history and server logs.
+Other optional parameters and sample defaults:
+  tag HAJJ; name Ms Dalilah Gamal; origin Dubai; originCode DXB;
+  destination Sydney; destinationCode SYD; departureTime 08:05;
+  arrivalTime 15:25; flight EK412; sequence 027; gate A380YC; seat 55H;
+  zone D.
+Values are inserted as plain text. Encode values using URLSearchParams.
+Both dates show today in Asia/Dubai time, calculated once on page load.
+No timers, polling, or date-refresh event handlers.
+Departure time accepts H:mm or HH:mm in 24-hour format and is displayed as HH:mm.
+A missing/invalid departure time defaults to 08:05.
+Derived times: check-in = departure minus 180 minutes; clear security = departure
+minus 60 minutes; boarding = departure minus 45 minutes. Times wrap at midnight;
+a tooltip and accessible label identify a time that falls on the previous day.
+Only the parameters listed above are read; dates and derived times cannot be overridden.
+Arrival time remains an independent parameter.
+
 -->
 <style>
 *{box-sizing:border-box}
-html{background:#000}
+html{background:#000;--cabin-color:#1F5A2D;--skywards-color:#337BAD}
 body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#303030;background:#000}
 .app{width:100%;max-width:576px;margin:0 auto;container-type:inline-size;padding-bottom:15px}
 .topbar{position:relative;display:flex;align-items:center;justify-content:center;min-height:14.7cqw;color:#fff;padding:4.8cqw 3.9cqw}
 .topbar h1{font-size:4.55cqw;font-weight:400;line-height:1.15;margin:0}
 .tag{position:absolute;left:4cqw;max-width:23cqw;color:#bdbdbd;font-size:3.5cqw;overflow-wrap:anywhere}
 .pass{margin:0 3.65cqw;background:#fff;border-radius:1.35cqw;overflow:hidden}
-.brandbar{display:flex;align-items:stretch;min-height:8cqw;background:#204e2e;color:#fff}
-.brand{display:flex;align-items:center;justify-content:center;width:28.6%;flex-shrink:0;background:#c42b26;padding:0 1.4cqw}
+.brandbar{display:flex;align-items:stretch;min-height:8cqw;background:var(--cabin-color);color:#fff}
+.brand{display:flex;align-items:center;justify-content:center;width:28.6%;flex-shrink:0;background:#D71921;padding:1cqw 2.5cqw}
 .brand-logo{display:block;width:100%;height:auto;max-height:6.6cqw}
 .cabin{flex:1;align-self:center;text-align:right;padding:1.1cqw 4.4cqw;font-size:3.7cqw;font-weight:700;overflow-wrap:anywhere}
 .identity{text-align:center;padding:7cqw 3cqw 0}
 .name{margin:0;font-size:4.65cqw;line-height:1.2;font-weight:700;overflow-wrap:anywhere}
-.status{margin:2.5cqw 0 0;font-size:3.9cqw;line-height:1.25;color:#337bad;overflow-wrap:anywhere}
+.status{margin:2.5cqw 0 0;font-size:3.9cqw;line-height:1.25;color:var(--skywards-color);overflow-wrap:anywhere}
 .code-area{text-align:center;margin-top:5.2cqw}
 .matrix{display:block;width:51cqw;max-width:85%;height:auto;margin:auto}
 .training{margin:2.65cqw 2cqw 0;color:#b40000;font-size:3.5cqw;line-height:1.25}
@@ -67,7 +72,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#303030;background:#0
 .sequence{font-size:3.35cqw;padding-top:.6cqw;line-height:1.25;overflow-wrap:anywhere}
 .details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:3.1cqw 5.3cqw 2.5cqw;border-radius:1.5cqw;overflow:hidden;background:#f6f6f6}
 .detail-col{padding:3.1cqw 2.2cqw 1.5cqw 4.3cqw;min-width:0;display:flex;flex-direction:column;gap:2.6cqw}
-.detail-col.primary{background:#2c5030;color:#fff;padding-left:2.8cqw}
+.detail-col.primary{background:var(--cabin-color);color:#fff;padding-left:2.8cqw}
 .field{min-width:0}
 .field dt{font-size:3.3cqw;line-height:1.2;margin:0 0 .8cqw;overflow-wrap:anywhere}
 .field dd{font-size:5.05cqw;line-height:1.15;margin:0;color:#000;overflow-wrap:anywhere}
@@ -82,10 +87,10 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#303030;background:#0
 <main class="app" aria-label="Training boarding pass">
 <header class="topbar"><span class="tag">(<span data-param="tag">HAJJ</span>)</span><h1>Boarding pass</h1></header>
 <article class="pass">
-<header class="brandbar"><div class="brand" aria-label="Emirates"><svg xmlns="http://www.w3.org/2000/svg" class="brand-logo" viewBox="0 0 551.22 150" aria-hidden="true" focusable="false"><text transform="translate(4.94 128.55)" fill="#fff" font-family="Emirates-Bold,Emirates" font-size="150" font-weight="700"><tspan x="0">E</tspan><tspan x="83.4">mi</tspan><tspan x="238.95">r</tspan><tspan x="287.85">a</tspan><tspan x="357.3">t</tspan><tspan x="406.19">es</tspan></text></svg></div><div class="cabin" data-param="cabin">ECONOMY</div></header>
+<header class="brandbar"><div class="brand" aria-label="Emirates"><svg class="brand-logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3339 746"><path fill="#fff" d="M137 664C134 651 133 634 133 613V336H236C324 336 354 339 383 355C370 304 343 271 263 271H133V137V122C133 111 133 95 130 80H282C371 80 401 85 428 98C413 33 368 15 311 15H5C22 30 32 66 33 123V616C33 676 41 709 60 729H336C392 729 436 711 451 646C424 659 394 664 305 664ZM1063 613C1063 671 1072 710 1089 729H1184C1165 694 1157 652 1157 613V337C1157 248 1105 193 1029 193C954 193 909 242 879 291C864 227 820 193 744 193C683 193 632 240 608 291V203H516V614C516 671 525 710 542 729H633C616 692 610 652 610 614V354C629 307 664 267 715 267C760 267 787 306 787 353L788 614C788 671 797 710 814 729H907C887 695 881 652 881 614V355C906 303 942 267 989 267C1044 267 1063 301 1063 358ZM1339 115C1370 115 1395 88 1395 60C1395 29 1370 5 1339 5C1306 5 1282 30 1282 60C1282 92 1307 115 1339 115ZM1291 613C1291 671 1300 710 1317 729H1412C1393 694 1385 652 1385 613V203H1291ZM1516 203V617C1516 676 1525 710 1542 729H1635C1623 706 1609 675 1609 619V374C1609 317 1654 271 1695 271C1730 271 1754 293 1774 312L1805 225C1790 209 1769 193 1732 193C1669 193 1634 228 1609 297V203ZM2195 729C2184 710 2170 674 2170 623V350C2170 238 2115 193 2006 193C1942 193 1895 212 1850 249L1879 316C1912 277 1950 241 1997 241C2044 241 2077 272 2077 316C2077 372 2019 400 1958 431C1882 470 1800 510 1800 607C1800 690 1852 741 1933 741C1996 741 2058 697 2081 668C2083 683 2088 716 2099 729ZM2074 613C2053 650 2018 690 1972 690C1929 690 1895 656 1895 601C1895 492 1999 486 2074 408ZM2410 263H2455C2491 263 2523 265 2548 277C2536 226 2503 203 2452 203H2410V85C2399 108 2385 129 2368 147C2340 178 2300 208 2244 208V263H2316V617C2316 676 2325 710 2342 729H2435C2428 716 2410 683 2410 619ZM2907 630C2877 669 2835 693 2798 693C2693 693 2677 592 2677 574C2677 546 2805 479 2827 467C2896 432 2952 406 2952 323C2952 240 2898 193 2781 193C2649 193 2562 333 2562 469C2562 628 2649 741 2789 741C2857 741 2909 717 2937 694ZM2669 479C2669 373 2705 241 2784 241C2832 241 2863 272 2863 316C2863 412 2763 422 2671 518C2669 511 2669 506 2669 479ZM3020 694C3060 725 3109 741 3164 741C3244 741 3334 678 3334 569C3334 502 3281 447 3201 399C3140 363 3119 332 3119 303C3119 264 3142 242 3185 242C3222 242 3253 258 3292 302L3321 236C3272 213 3225 193 3172 193C3097 193 3029 233 3029 318C3029 375 3057 426 3141 475C3217 519 3245 567 3245 608C3245 652 3204 692 3155 692C3116 692 3077 669 3050 630Z"/></svg></div><div class="cabin" data-cabin-label>ECONOMY</div></header>
 <section class="identity" aria-label="Passenger">
 <h2 class="name" data-param="name">Ms Dalilah Gamal</h2>
-<p class="status">Emirates Skywards <span data-param="skywards">BLUE</span></p>
+<p class="status">Emirates Skywards <span data-skywards-label>BLUE</span></p>
 </section>
 <section class="code-area" aria-label="Decorative training code">
 <svg class="matrix" xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 33 33" role="img" aria-labelledby="code-title" shape-rendering="crispEdges"><title id="code-title">Decorative training code. Not valid for travel.</title><rect x="-1" y="-1" width="33" height="33" fill="white"/><path fill="black" d="M0 0h1v1h-1zM2 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM10 0h1v1h-1zM14 0h1v1h-1zM16 0h1v1h-1zM18 0h1v1h-1zM20 0h1v1h-1zM23 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM20 1h1v1h-1zM21 1h1v1h-1zM22 1h1v1h-1zM24 1h1v1h-1zM25 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM23 2h1v1h-1zM24 2h1v1h-1zM27 2h1v1h-1zM28 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM16 3h1v1h-1zM18 3h1v1h-1zM22 3h1v1h-1zM23 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM28 3h1v1h-1zM30 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM24 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM25 7h1v1h-1zM29 7h1v1h-1zM30 7h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM25 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM21 10h1v1h-1zM25 10h1v1h-1zM27 10h1v1h-1zM30 10h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM27 11h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM19 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM27 12h1v1h-1zM29 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM28 13h1v1h-1zM29 13h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM13 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM21 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM0 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM30 15h1v1h-1zM2 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM11 16h1v1h-1zM13 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM24 16h1v1h-1zM26 16h1v1h-1zM27 16h1v1h-1zM30 16h1v1h-1zM0 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM5 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM19 18h1v1h-1zM21 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM1 19h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM6 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM2 20h1v1h-1zM9 20h1v1h-1zM21 20h1v1h-1zM24 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM0 21h1v1h-1zM1 21h1v1h-1zM4 21h1v1h-1zM5 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM1 22h1v1h-1zM3 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM15 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM1 23h1v1h-1zM3 23h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM7 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM1 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM14 24h1v1h-1zM18 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM30 24h1v1h-1zM0 25h1v1h-1zM10 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM15 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM23 25h1v1h-1zM25 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM9 26h1v1h-1zM11 26h1v1h-1zM14 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM0 27h1v1h-1zM3 27h1v1h-1zM6 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM26 27h1v1h-1zM29 27h1v1h-1zM1 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM16 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM9 29h1v1h-1zM10 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM17 29h1v1h-1zM20 29h1v1h-1zM23 29h1v1h-1zM25 29h1v1h-1zM26 29h1v1h-1zM27 29h1v1h-1zM29 29h1v1h-1zM0 30h1v1h-1zM1 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1z"/></svg>
@@ -98,15 +103,15 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#303030;background:#0
 <div class="airport"><div class="city" data-param="destination">Sydney</div><div class="iata" data-param="destinationCode">SYD</div></div>
 </div>
 <div class="schedule">
-<div><div class="date" data-param="departureDate">Tue 30 Jun</div><div class="time" data-param="departureTime">08:05</div></div>
+<div><div class="date" data-today aria-label="Departure date"></div><div class="time" data-param="departureTime">08:05</div></div>
 <div><div class="sequence">SEQ <span data-param="sequence">027</span></div><div class="flight" data-param="flight">EK412</div></div>
-<div><div class="date" data-param="arrivalDate">Tue 30 Jun</div><div class="time" data-param="arrivalTime">15:25</div></div>
+<div><div class="date" data-today aria-label="Arrival date"></div><div class="time" data-param="arrivalTime">15:25</div></div>
 </div>
 </section>
 <section class="details" aria-label="Gate, seat and boarding information">
 <div class="detail-col primary"><dl class="field"><dt>Gate</dt><dd data-param="gate">A380YC</dd></dl><dl class="field"><dt>Seat</dt><dd data-param="seat">55H</dd></dl></div>
-<div class="detail-col"><dl class="field"><dt>Check-in</dt><dd data-param="checkIn">06:35</dd></dl><dl class="field"><dt>Boarding</dt><dd data-param="boarding">07:20</dd></dl></div>
-<div class="detail-col"><dl class="field"><dt>Clear security</dt><dd data-param="security">07:05</dd></dl><dl class="field"><dt>Zone</dt><dd data-param="zone">D</dd></dl></div>
+<div class="detail-col"><dl class="field"><dt>Check-in</dt><dd data-derived="checkIn">05:05</dd></dl><dl class="field"><dt>Boarding</dt><dd data-derived="boarding">07:20</dd></dl></div>
+<div class="detail-col"><dl class="field"><dt>Clear security</dt><dd data-derived="security">07:05</dd></dl><dl class="field"><dt>Zone</dt><dd data-param="zone">D</dd></dl></div>
 </section>
 </article>
 </main>
@@ -116,6 +121,66 @@ const params = new URLSearchParams(window.location.search);
 for (const element of document.querySelectorAll('[data-param]')) {
   const value = params.get(element.dataset.param);
   if (value !== null && value.trim() !== '') element.textContent = value.trim();
+}
+
+const cabins = {
+  Y: { label: 'ECONOMY', color: '#1F5A2D' },
+  W: { label: 'PREMIUM ECONOMY', color: '#4F229E' },
+  J: { label: 'BUSINESS', color: '#305291' },
+  F: { label: 'FIRST', color: '#B14242' }
+};
+const cabinCode = (params.get('cabin') || 'Y').trim().toUpperCase();
+const cabin = Object.hasOwn(cabins, cabinCode) ? cabins[cabinCode] : cabins.Y;
+document.documentElement.style.setProperty('--cabin-color', cabin.color);
+document.querySelector('[data-cabin-label]').textContent = cabin.label;
+
+// Readable tier colours on the white card; adjust these values if needed.
+const tiers = {
+  BLUE: '#337BAD',
+  GOLD: '#9C7B30',
+  SILVER: '#707070',
+  PLATINUM: '#5C6470'
+};
+const requestedTier = (params.get('skywards') || 'BLUE').trim().toUpperCase();
+const tier = Object.hasOwn(tiers, requestedTier) ? requestedTier : 'BLUE';
+document.documentElement.style.setProperty('--skywards-color', tiers[tier]);
+document.querySelector('[data-skywards-label]').textContent = tier;
+
+// Calculate today's date once, when the page loads. No update timer.
+const dateFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Dubai', weekday: 'short', day: '2-digit', month: 'short'
+});
+const parts = Object.fromEntries(
+  dateFormatter.formatToParts(new Date()).map(part => [part.type, part.value])
+);
+const today = `${parts.weekday} ${parts.day} ${parts.month}`;
+for (const element of document.querySelectorAll('[data-today]')) {
+  element.textContent = today;
+}
+
+// Derive the three milestone times from a validated departure time.
+const departureElement = document.querySelector('[data-param="departureTime"]');
+const match = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(departureElement.textContent);
+const departureMinutes = match ? Number(match[1]) * 60 + Number(match[2]) : 8 * 60 + 5;
+function formatTime(minutes) {
+  const wrapped = ((minutes % 1440) + 1440) % 1440;
+  return `${String(Math.floor(wrapped / 60)).padStart(2, '0')}:${String(wrapped % 60).padStart(2, '0')}`;
+}
+departureElement.textContent = formatTime(departureMinutes);
+const milestones = {
+  checkIn: { offset: 180, label: 'Check-in' },
+  security: { offset: 60, label: 'Clear security' },
+  boarding: { offset: 45, label: 'Boarding' }
+};
+for (const element of document.querySelectorAll('[data-derived]')) {
+  const milestone = milestones[element.dataset.derived];
+  const minutes = departureMinutes - milestone.offset;
+  const time = formatTime(minutes);
+  element.textContent = time;
+  if (minutes < 0) {
+    element.title = 'Previous day';
+    element.setAttribute('aria-label', `${milestone.label}: ${time}, previous day`);
+  }
 }
 </script>
 </body>
