@@ -12,16 +12,20 @@ Open locally or host as index.html. No external scripts or network requests.
 Example: ?cabin=J&skywards=Gold&seat=12A&gate=B22&flight=EK412
 
 Query parameter names are case-sensitive. Cabin codes and Skywards tiers are
-case-insensitive; missing or invalid cabin/tier values default to Y and Blue.
+case-insensitive. Missing or invalid cabins default to Y. Loyalty lines are
+hidden when their parameter is missing, empty or invalid.
   cabin: Y = ECONOMY (#1F5A2D), W = PREMIUM ECONOMY (#4F229E),
          J = BUSINESS (#305291), F = FIRST (#B14242).
   skywards: Blue (#337BAD), Gold (#9C7B30), Silver (#707070),
             Platinum (#5C6470). These are display colours, not official brand specs.
 Cabin colour is shared by the header and gate/seat panel.
 The logo background is always #D71921.
+Optional quantas uses the same tiers and colours as skywards. The two loyalty
+lines work independently. Missing, empty or whitespace-only tags are hidden,
+including the surrounding parentheses.
 
 Other optional parameters and sample defaults:
-  tag HAJJ; name Ms Dalilah Gamal; origin Dubai; originCode DXB;
+  tag (empty); name Ms Dalilah Gamal; origin Dubai; originCode DXB;
   destination Sydney; destinationCode SYD; departureTime 08:05;
   arrivalTime 15:25; flight EK412; sequence 027; gate A380YC; seat 55H;
   zone D.
@@ -35,11 +39,13 @@ minus 60 minutes; boarding = departure minus 45 minutes. Times wrap at midnight;
 a tooltip and accessible label identify a time that falls on the previous day.
 Only the parameters listed above are read; dates and derived times cannot be overridden.
 Arrival time remains an independent parameter.
-
+The matrix is static decorative SVG; the training notice is permanent.
+The white logo is outlined from Emirates Medium; it has no font dependency.
+Avoid sensitive personal data in shared URLs, browser history, or server logs.
 -->
 <style>
 *{box-sizing:border-box}
-html{background:#000;--cabin-color:#1F5A2D;--skywards-color:#337BAD}
+html{background:#000;--cabin-color:#1F5A2D}
 body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#303030;background:#000}
 .app{width:100%;max-width:576px;margin:0 auto;container-type:inline-size;padding-bottom:15px}
 .topbar{position:relative;display:flex;align-items:center;justify-content:center;min-height:14.7cqw;color:#fff;padding:4.8cqw 3.9cqw}
@@ -47,12 +53,12 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#303030;background:#0
 .tag{position:absolute;left:4cqw;max-width:23cqw;color:#bdbdbd;font-size:3.5cqw;overflow-wrap:anywhere}
 .pass{margin:0 3.65cqw;background:#fff;border-radius:1.35cqw;overflow:hidden}
 .brandbar{display:flex;align-items:stretch;min-height:8cqw;background:var(--cabin-color);color:#fff}
-.brand{display:flex;align-items:center;justify-content:center;width:28.6%;flex-shrink:0;background:#D71921;padding:1cqw 2.5cqw}
+.brand{display:flex;align-items:center;justify-content:center;width:28.6%;flex-shrink:0;background:#D71921;padding:0 1.4cqw}
 .brand-logo{display:block;width:100%;height:auto;max-height:6.6cqw}
 .cabin{flex:1;align-self:center;text-align:right;padding:1.1cqw 4.4cqw;font-size:3.7cqw;font-weight:700;overflow-wrap:anywhere}
 .identity{text-align:center;padding:7cqw 3cqw 0}
 .name{margin:0;font-size:4.65cqw;line-height:1.2;font-weight:700;overflow-wrap:anywhere}
-.status{margin:2.5cqw 0 0;font-size:3.9cqw;line-height:1.25;color:var(--skywards-color);overflow-wrap:anywhere}
+.status{margin:2.5cqw 0 0;font-size:3.9cqw;line-height:1.25;color:#337BAD;overflow-wrap:anywhere}
 .code-area{text-align:center;margin-top:5.2cqw}
 .matrix{display:block;width:51cqw;max-width:85%;height:auto;margin:auto}
 .training{margin:2.65cqw 2cqw 0;color:#b40000;font-size:3.5cqw;line-height:1.25}
@@ -85,12 +91,12 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#303030;background:#0
 </head>
 <body>
 <main class="app" aria-label="Training boarding pass">
-<header class="topbar"><span class="tag">(<span data-param="tag">HAJJ</span>)</span><h1>Boarding pass</h1></header>
+<header class="topbar"><span class="tag" hidden>(<span data-tag-label></span>)</span><h1>Boarding pass</h1></header>
 <article class="pass">
 <header class="brandbar"><div class="brand" aria-label="Emirates"><svg class="brand-logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3339 746"><path fill="#fff" d="M137 664C134 651 133 634 133 613V336H236C324 336 354 339 383 355C370 304 343 271 263 271H133V137V122C133 111 133 95 130 80H282C371 80 401 85 428 98C413 33 368 15 311 15H5C22 30 32 66 33 123V616C33 676 41 709 60 729H336C392 729 436 711 451 646C424 659 394 664 305 664ZM1063 613C1063 671 1072 710 1089 729H1184C1165 694 1157 652 1157 613V337C1157 248 1105 193 1029 193C954 193 909 242 879 291C864 227 820 193 744 193C683 193 632 240 608 291V203H516V614C516 671 525 710 542 729H633C616 692 610 652 610 614V354C629 307 664 267 715 267C760 267 787 306 787 353L788 614C788 671 797 710 814 729H907C887 695 881 652 881 614V355C906 303 942 267 989 267C1044 267 1063 301 1063 358ZM1339 115C1370 115 1395 88 1395 60C1395 29 1370 5 1339 5C1306 5 1282 30 1282 60C1282 92 1307 115 1339 115ZM1291 613C1291 671 1300 710 1317 729H1412C1393 694 1385 652 1385 613V203H1291ZM1516 203V617C1516 676 1525 710 1542 729H1635C1623 706 1609 675 1609 619V374C1609 317 1654 271 1695 271C1730 271 1754 293 1774 312L1805 225C1790 209 1769 193 1732 193C1669 193 1634 228 1609 297V203ZM2195 729C2184 710 2170 674 2170 623V350C2170 238 2115 193 2006 193C1942 193 1895 212 1850 249L1879 316C1912 277 1950 241 1997 241C2044 241 2077 272 2077 316C2077 372 2019 400 1958 431C1882 470 1800 510 1800 607C1800 690 1852 741 1933 741C1996 741 2058 697 2081 668C2083 683 2088 716 2099 729ZM2074 613C2053 650 2018 690 1972 690C1929 690 1895 656 1895 601C1895 492 1999 486 2074 408ZM2410 263H2455C2491 263 2523 265 2548 277C2536 226 2503 203 2452 203H2410V85C2399 108 2385 129 2368 147C2340 178 2300 208 2244 208V263H2316V617C2316 676 2325 710 2342 729H2435C2428 716 2410 683 2410 619ZM2907 630C2877 669 2835 693 2798 693C2693 693 2677 592 2677 574C2677 546 2805 479 2827 467C2896 432 2952 406 2952 323C2952 240 2898 193 2781 193C2649 193 2562 333 2562 469C2562 628 2649 741 2789 741C2857 741 2909 717 2937 694ZM2669 479C2669 373 2705 241 2784 241C2832 241 2863 272 2863 316C2863 412 2763 422 2671 518C2669 511 2669 506 2669 479ZM3020 694C3060 725 3109 741 3164 741C3244 741 3334 678 3334 569C3334 502 3281 447 3201 399C3140 363 3119 332 3119 303C3119 264 3142 242 3185 242C3222 242 3253 258 3292 302L3321 236C3272 213 3225 193 3172 193C3097 193 3029 233 3029 318C3029 375 3057 426 3141 475C3217 519 3245 567 3245 608C3245 652 3204 692 3155 692C3116 692 3077 669 3050 630Z"/></svg></div><div class="cabin" data-cabin-label>ECONOMY</div></header>
 <section class="identity" aria-label="Passenger">
 <h2 class="name" data-param="name">Ms Dalilah Gamal</h2>
-<p class="status">Emirates Skywards <span data-skywards-label>BLUE</span></p>
+<p class="status" data-skywards hidden>Emirates Skywards <span data-skywards-label></span></p>
 <p class="status" data-quantas hidden>Quantas frequent flyer <span data-quantas-label></span></p>
 </section>
 <section class="code-area" aria-label="Decorative training code">
@@ -142,33 +148,21 @@ const tiers = {
   SILVER: '#707070',
   PLATINUM: '#5C6470'
 };
-
-/*
-const requestedTier = (params.get('skywards') || 'BLUE').trim().toUpperCase();
-const tier = Object.hasOwn(tiers, requestedTier) ? requestedTier : 'BLUE';
-document.documentElement.style.setProperty('--skywards-color', tiers[tier]);
-document.querySelector('[data-skywards-label]').textContent = tier;
-*/
-const requestedTier = (params.get('skywards') || '').trim().toUpperCase();
-const statusLine = document.querySelector('.status');
-
-if (Object.hasOwn(tiers, requestedTier)) {
-  document.documentElement.style.setProperty(
-    '--skywards-color',
-    tiers[requestedTier]
-  );
-  document.querySelector('[data-skywards-label]').textContent = requestedTier;
-} else {
-  statusLine.remove();
+function showTier(parameter, lineSelector, labelSelector) {
+  const tier = (params.get(parameter) || '').trim().toUpperCase();
+  if (!Object.hasOwn(tiers, tier)) return;
+  const line = document.querySelector(lineSelector);
+  line.style.color = tiers[tier];
+  document.querySelector(labelSelector).textContent = tier;
+  line.hidden = false;
 }
+showTier('skywards', '[data-skywards]', '[data-skywards-label]');
+showTier('quantas', '[data-quantas]', '[data-quantas-label]');
 
-const quantasTier = (params.get('quantas') || '').trim().toUpperCase();
-const quantasLine = document.querySelector('[data-quantas]');
-
-if (Object.hasOwn(tiers, quantasTier)) {
-  quantasLine.style.color = tiers[quantasTier];
-  quantasLine.querySelector('[data-quantas-label]').textContent = quantasTier;
-  quantasLine.hidden = false;
+const tag = (params.get('tag') || '').trim();
+if (tag) {
+  document.querySelector('[data-tag-label]').textContent = tag;
+  document.querySelector('.tag').hidden = false;
 }
 
 // Calculate today's date once, when the page loads. No update timer.
