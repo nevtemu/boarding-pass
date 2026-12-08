@@ -141,10 +141,25 @@ const tiers = {
   SILVER: '#707070',
   PLATINUM: '#5C6470'
 };
+
+/*
 const requestedTier = (params.get('skywards') || 'BLUE').trim().toUpperCase();
 const tier = Object.hasOwn(tiers, requestedTier) ? requestedTier : 'BLUE';
 document.documentElement.style.setProperty('--skywards-color', tiers[tier]);
 document.querySelector('[data-skywards-label]').textContent = tier;
+*/
+const requestedTier = (params.get('skywards') || '').trim().toUpperCase();
+const statusLine = document.querySelector('.status');
+
+if (Object.hasOwn(tiers, requestedTier)) {
+  document.documentElement.style.setProperty(
+    '--skywards-color',
+    tiers[requestedTier]
+  );
+  document.querySelector('[data-skywards-label]').textContent = requestedTier;
+} else {
+  statusLine.remove();
+}
 
 // Calculate today's date once, when the page loads. No update timer.
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
