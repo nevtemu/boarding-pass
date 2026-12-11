@@ -6,43 +6,6 @@
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
 <title>Training boarding pass</title>
-<!--
-SINGLE-FILE TRAINING BOARDING PASS
-Open locally or host as index.html. No external scripts or network requests.
-Example: ?cabin=J&skywards=Gold&seat=12A&gate=B22&flight=EK412
-
-Query parameter names are case-sensitive. Cabin codes and Skywards tiers are
-case-insensitive. Missing or invalid cabins default to Y. Loyalty lines are
-hidden when their parameter is missing, empty or invalid.
-  cabin: Y = ECONOMY (#1F5A2D), W = PREMIUM ECONOMY (#4F229E),
-         J = BUSINESS (#305291), F = FIRST (#B14242).
-  skywards: Blue (#337BAD), Gold (#9C7B30), Silver (#707070),
-            Platinum (#5C6470). These are display colours, not official brand specs.
-Cabin colour is shared by the header and gate/seat panel.
-The logo background is always #D71921.
-Optional quantas uses the same tiers and colours as skywards. The two loyalty
-lines work independently. Missing, empty or whitespace-only tags are hidden,
-including the surrounding parentheses.
-
-Other optional parameters and sample defaults:
-  tag (empty); name Ms Dalilah Gamal; origin Dubai; originCode DXB;
-  destination Sydney; destinationCode SYD; departureTime 08:05;
-  arrivalTime 15:25; flight EK412; sequence 027; gate A380YC; seat 55H;
-  zone D.
-Values are inserted as plain text. Encode values using URLSearchParams.
-Both dates show today in Asia/Dubai time, calculated once on page load.
-No timers, polling, or date-refresh event handlers.
-Departure time accepts H:mm or HH:mm in 24-hour format and is displayed as HH:mm.
-A missing/invalid departure time defaults to 08:05.
-Derived times: check-in = departure minus 180 minutes; clear security = departure
-minus 60 minutes; boarding = departure minus 45 minutes. Times wrap at midnight;
-a tooltip and accessible label identify a time that falls on the previous day.
-Only the parameters listed above are read; dates and derived times cannot be overridden.
-Arrival time remains an independent parameter.
-The matrix is static decorative SVG; the training notice is permanent.
-The white logo is outlined from Emirates Medium; it has no font dependency.
-Avoid sensitive personal data in shared URLs, browser history, or server logs.
--->
 <style>
 *{box-sizing:border-box}
 html{background:#000;--cabin-color:#1F5A2D}
